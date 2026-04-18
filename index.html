@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Отчет по подотчетным средствам</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .form-content {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: #e74c3c;
+            margin-left: 4px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        /* Стили для поля с фото */
+        .photo-upload {
+            border: 2px dashed #cbd5e0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8fafc;
+        }
+
+        .photo-upload:hover {
+            border-color: #667eea;
+            background: #f1f5f9;
+        }
+
+        .photo-upload input {
+            display: none;
+        }
+
+        .photo-preview {
+            margin-top: 15px;
+            display: none;
+            position: relative;
+        }
+
+        .photo-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .remove-photo {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .remove-photo:hover {
+            background: #e74c3c;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 12px;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .saved-user {
+            background: #e8f0fe;
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .saved-user button {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .form-content {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>📋 Отчет по подотчетным средствам</h1>
+                <p>Заполните форму и прикрепите фото чека/документа</p>
+            </div>
+
+            <div class="form-content">
+                <div id="savedUserInfo" class="saved-user" style="display: none;">
+                    <span>👤 Сохраненное ФИО: <strong id="savedUserName"></strong></span>
+                    <button id="clearUserBtn">✖️ Очистить</button>
+                </div>
+
+                <form id="reportForm">
+                    <div class="form-group">
+                        <label>Дата <span class="required">*</span></label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ФИО сотрудника <span class="required">*</span></label>
+                        <input type="text" id="fullName" placeholder="Иванов Иван Иванович" required autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Сумма (₽) <span class="required">*</span></label>
+                        <input type="number" step="0.01" id="amount" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Статья расходов <span class="required">*</span></label>
+                        <select id="category" required>
+                            <option value="">Выберите статью</option>
+                            <option>Материалы</option>
+                            <option>Оборудование</option>
+                            <option>Инструменты</option>
+                            <option>Хозтовары</option>
+                            <option>Канцелярия</option>
+                            <option>Транспорт</option>
+                            <option>Прочее</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Комментарии</label>
+                        <textarea id="comment" rows="3" placeholder="Дополнительная информация..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Фото чека или документа <span class="required">*</span></label>
+                        <div class="photo-upload" id="photoUploadArea">
+                            <input type="file" id="photo" accept="image/*" capture="environment">
+                            <div>📸 Нажмите для выбора фото</div>
+                            <div style="font-size: 12px; margin-top: 8px; color: #6c757d;">Можно сделать фото на камеру или выбрать из галереи</div>
+                        </div>
+                        <div id="photoPreview" class="photo-preview">
+                            <img id="previewImage" src="">
+                            <button type="button" class="remove-photo" id="removePhotoBtn">✕</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">✅ Отправить отчет</button>
+                </form>
+
+                <div id="message" class="message"></div>
+            </div>
+
+            <div class="footer">
+                Данные передаются бухгалтеру автоматически
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ ВСТАВЬТЕ ВАШ URL ВЕБ-ПРИЛОЖЕНИЯ СЮДА ⚠️
+        const WEB_APP_URL = 'https://script.google.com/macros/s/ВАШ_URL/exec';
+
+        // DOM элементы
+        const form = document.getElementById('reportForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+        const photoInput = document.getElementById('photo');
+        const photoUploadArea = document.getElementById('photoUploadArea');
+        const photoPreview = document.getElementById('photoPreview');
+        const previewImage = document.getElementById('previewImage');
+        const removePhotoBtn = document.getElementById('removePhotoBtn');
+        const fullNameInput = document.getElementById('fullName');
+        const savedUserDiv = document.getElementById('savedUserInfo');
+        const savedUserNameSpan = document.getElementById('savedUserName');
+        const clearUserBtn = document.getElementById('clearUserBtn');
+
+        // Установка сегодняшней даты
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').value = today;
+
+        // Сохранение ФИО в localStorage
+        function loadSavedName() {
+            const savedName = localStorage.getItem('employeeName');
+            if (savedName) {
+                fullNameInput.value = savedName;
+                savedUserNameSpan.textContent = savedName;
+                savedUserDiv.style.display = 'flex';
+            } else {
+                savedUserDiv.style.display = 'none';
+            }
+        }
+
+        function saveName(name) {
+            if (name && name.trim()) {
+                localStorage.setItem('employeeName', name.trim());
+                savedUserNameSpan.textContent = name.trim();
+                savedUserDiv.style.display = 'flex';
+            } else {
+                localStorage.removeItem('employeeName');
+                savedUserDiv.style.display = 'none';
+            }
+        }
+
+        fullNameInput.addEventListener('blur', () => {
+            if (fullNameInput.value.trim()) {
+                saveName(fullNameInput.value);
+            }
+        });
+
+        clearUserBtn.addEventListener('click', () => {
+            localStorage.removeItem('employeeName');
+            fullNameInput.value = '';
+            savedUserDiv.style.display = 'none';
+            showMessage('Сохраненное ФИО удалено', 'success');
+        });
+
+        // Предпросмотр фото
+        photoUploadArea.addEventListener('click', () => {
+            photoInput.click();
+        });
+
+        photoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    previewImage.src = event.target.result;
+                    photoPreview.style.display = 'block';
+                    photoUploadArea.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        removePhotoBtn.addEventListener('click', () => {
+            photoInput.value = '';
+            photoPreview.style.display = 'none';
+            photoUploadArea.style.display = 'block';
+            previewImage.src = '';
+        });
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Отправка формы
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Валидация
+            const date = document.getElementById('date').value;
+            const fullName = document.getElementById('fullName').value.trim();
+            const amount = document.getElementById('amount').value;
+            const category = document.getElementById('category').value;
+            const photo = photoInput.files[0];
+
+            if (!date || !fullName || !amount || !category) {
+                showMessage('Заполните все обязательные поля', 'error');
+                return;
+            }
+
+            if (!photo) {
+                showMessage('Прикрепите фото чека', 'error');
+                return;
+            }
+
+            // Блокируем кнопку
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Отправка...';
+
+            try {
+                // Конвертируем фото в base64
+                const reader = new FileReader();
+                
+                const photoBase64 = await new Promise((resolve, reject) => {
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(photo);
+                });
+
+                // Создаем FormData
+                const formData = new FormData();
+                formData.append('date', date);
+                formData.append('fullName', fullName);
+                formData.append('amount', amount);
+                formData.append('category', category);
+                formData.append('comment', document.getElementById('comment').value);
+                formData.append('photoBase64', photoBase64);
+                formData.append('fileName', photo.name);
+
+                // Отправка
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: formData
+                });
+
+                // При mode: 'no-cors' нельзя прочитать ответ, но запрос уходит
+                showMessage('✅ Отчет успешно отправлен! Данные появятся в таблице через несколько секунд.', 'success');
+                
+                // Очищаем форму (кроме ФИО)
+                document.getElementById('amount').value = '';
+                document.getElementById('category').value = '';
+                document.getElementById('comment').value = '';
+                photoInput.value = '';
+                photoPreview.style.display = 'none';
+                photoUploadArea.style.display = 'block';
+                previewImage.src = '';
+                
+                // Дату ставим сегодняшнюю
+                document.getElementById('date').value = new Date().toISOString().split('T')[0];
+                
+                // Сохраняем ФИО если нужно
+                saveName(fullName);
+
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showMessage('❌ Ошибка отправки. Проверьте интернет и URL веб-приложения.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Отправить отчет';
+            }
+        });
+
+        // Загрузка сохраненного ФИО
+        loadSavedName();
+    </script>
+</body>
+</html>
